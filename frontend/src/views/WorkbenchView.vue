@@ -72,6 +72,10 @@
         </article>
       </div>
     </div>
+    <!-- 站点水质缺项 → 补采工作单派发入口（站点登记页） -->
+    <SupplementPanel v-if="meta.key === 'station_register'" />
+    <!-- 水质监测页：缺口时间轴只展示被采纳的补采/迟报值 -->
+    <GapTimelinePanel v-if="meta.key === 'water_quality'" />
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -149,6 +153,8 @@
 
 <script setup lang="ts">
 import { useWorkbench } from '@/composables/useWorkbench'
+import SupplementPanel from '@/components/SupplementPanel.vue'
+import GapTimelinePanel from '@/components/GapTimelinePanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 
@@ -174,6 +180,7 @@ const {
   openCreate,
   submitCreate,
   runAction,
+  reload,
 } = useWorkbench(props.moduleKey)
 </script>
 

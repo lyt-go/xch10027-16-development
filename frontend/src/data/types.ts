@@ -152,3 +152,46 @@ export type DependencyMap = {
     role: string
   }>
 }
+
+/** 通用资源行：字段由各模块的 LIST_FIELDS 决定，统一按字符串/未知值渲染。 */
+export type EntryRow = {
+  id: number | string
+  status?: string
+  pending?: boolean
+  abnormal?: boolean
+  [field: string]: unknown
+}
+
+export type PageResult<T = EntryRow> = {
+  items: T[]
+  total: number
+  page?: number
+  size?: number
+}
+
+export type ActionResult<T = EntryRow> = {
+  ok: boolean
+  message: string
+  entry?: T | null
+  order?: unknown
+  record?: unknown
+  duplicated?: boolean
+}
+
+export type OverviewResult = {
+  cards: { label: string; value: number }[]
+  modules: { name: string; created: number; pending: number; abnormal: number }[]
+}
+
+export type ModuleMeta = {
+  key: string
+  name: string
+  entity: string
+  desc: string
+  fields: string[]
+  statuses: string[]
+  actions: string[]
+  hold: unknown
+  actionTargets: Record<string, string>
+  metrics: string[]
+}

@@ -19,6 +19,11 @@ class Store:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS modules (name TEXT PRIMARY KEY, records TEXT NOT NULL)"
             )
+            # 站点补采工作单：按缺口幂等派发，每条工单是一份可继续办理的 JSON 快照。
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS supplement_orders ("
+                "id INTEGER PRIMARY KEY, order_no TEXT UNIQUE NOT NULL, payload TEXT NOT NULL)"
+            )
             db.executemany(
                 "INSERT OR IGNORE INTO modules VALUES (?,?)",
                 [
@@ -29,6 +34,11 @@ class Store:
 
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
+
+    def active_db(self):
+        """返回当前 ``store.edit`` 事务持有的连接（若有），供同事务写关联表。"""
+        active = self.active.get()
+        return active[0] if active else None
 
     @contextmanager
     def edit(self, module):

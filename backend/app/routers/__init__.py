@@ -1,6 +1,16 @@
-"""业务路由汇总：所有模块共用一套资源路由，由领域服务完成分派。"""
+"""业务路由汇总：固定前缀的领域路由必须先于通用资源路由注册，
+否则 /api/analysis/...、/api/supplement/... 会被 /api/{module}/{entry_id} 抢先匹配。
+
+ROUTERS 直接是可 include 的 APIRouter 列表（含补采模块的主路由与顶层别名路由）。
+"""
 from __future__ import annotations
 
-from app.routers import resource, analysis, stats
+from app.routers import supplement, analysis, stats, resource
 
-ROUTERS = [resource, analysis, stats]
+ROUTERS = [
+    supplement.router,
+    supplement.alias_router,
+    analysis.router,
+    stats.router,
+    resource.router,
+]

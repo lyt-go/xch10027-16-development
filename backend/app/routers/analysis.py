@@ -283,6 +283,18 @@ def time_series_quality(station: str = Path(...)) -> dict:
     return CrossModule.time_series_quality(store, station)
 
 
+@router.get("/gap-timeline")
+def gap_timeline(
+    station: str = Query(..., description="站点编号/名称，如 stat_a61"),
+    date: str | None = Query(default=None, description="日期 YYYY-MM-DD"),
+    item: str = Query(default="水温", description="监测项"),
+) -> dict:
+    """水质空缺时间轴：分时段展示采纳值口径（补采工作单采纳的那份计入空缺处）。"""
+    from app.services.supplement import supplement_service
+
+    return supplement_service.timeline(station, date=date, item=item)
+
+
 @router.get("/station-match")
 def station_match() -> dict:
     """站点跨模块匹配分析"""
